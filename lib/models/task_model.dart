@@ -1,27 +1,33 @@
-/// A simple task. Only used to show dummy data in the UI.
-class Task {
-  const Task({required this.title, required this.description});
+/// One task from the API.
+class TaskModel {
+  TaskModel({
+    required this.tId,
+    required this.uuid,
+    required this.title,
+    required this.content,
+    required this.status,
+    required this.createAt,
+    required this.updateAt,
+  });
 
+  final String tId;
+  final String uuid;
   final String title;
-  final String description;
-}
+  final String content;
+  final String status;
+  final String createAt;
+  final String updateAt;
 
-/// Fake tasks so the Home screen has something to show.
-const List<Task> dummyTasks = [
-  Task(
-    title: 'Learn Flutter widgets',
-    description: 'Practice Row, Column, Container and ListView.',
-  ),
-  Task(
-    title: 'Build the login screen',
-    description: 'Email field, password field and a login button.',
-  ),
-  Task(
-    title: 'Learn GetX navigation',
-    description: 'Get.to, Get.back and Get.offAll.',
-  ),
-  Task(
-    title: 'Connect a REST API',
-    description: 'Replace the dummy tasks with real data later.',
-  ),
-];
+  /// Convert JSON (Map) into a TaskModel.
+  factory TaskModel.fromJson(Map<String, dynamic> json) {
+    return TaskModel(
+      tId: json['TId'] ?? '',
+      uuid: json['uuid'] ?? '',
+      title: json['title'] ?? '',
+      content: json['content'] ?? '',
+      status: json['status'] ?? '',
+      createAt: json['create_at'] ?? '',
+      updateAt: json['update_at'] ?? '',
+    );
+  }
+}

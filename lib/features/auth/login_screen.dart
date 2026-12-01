@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../widgets/auth_header.dart';
+import '../controller/signInController.dart';
 import '../task/home_screen.dart';
 import 'signup_screen.dart';
 
@@ -11,16 +12,19 @@ class LoginScreen extends StatelessWidget {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
 
-  final RxBool isLoading = false.obs;
+  final SignInController signInController = Get.put(SignInController());
 
   Future<void> login() async {
-    isLoading.value = true;
-    print('Email: ${emailController.text}');
-    print('Password: ${passwordController.text}');
-    // TODO: call the login API here. Fake delay for now.
-    await Future.delayed(const Duration(seconds: 2));
-    isLoading.value = false;
-    Get.offAll(() => HomeScreen());
+    final bool isSuccess = await signInController.signIn(
+      email: emailController.text,
+      password: passwordController.text,
+    );
+
+    if (isSuccess) {
+      Get.offAll(() => HomeScreen());
+    } else {
+      Get.snackbar('Error', 'Login failed');
+    }
   }
 
   @override
@@ -64,8 +68,8 @@ class LoginScreen extends StatelessWidget {
             const SizedBox(height: 16),
             Obx(
               () => FilledButton(
-                onPressed: isLoading.value ? null : login,
-                child: isLoading.value
+                onPressed: signInController.isLoading.value ? null : login,
+                child: signInController.isLoading.value
                     ? const SizedBox(
                         height: 20,
                         width: 20,

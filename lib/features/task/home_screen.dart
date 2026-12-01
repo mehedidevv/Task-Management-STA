@@ -2,30 +2,14 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/single_task_widget.dart';
 import '../auth/login_screen.dart';
+import '../controller/getTaskController.dart';
 import 'create_task_screen.dart';
 import 'edit_task_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   HomeScreen({super.key});
 
-  final List<Map<String, String>> tasks = [
-    {
-      'title': 'Learn Flutter widgets',
-      'subtitle': 'Practice Row, Column, Container and ListView.',
-    },
-    {
-      'title': 'Build the login screen',
-      'subtitle': 'Email field, password field and a login button.',
-    },
-    {
-      'title': 'Learn GetX navigation',
-      'subtitle': 'Get.to, Get.back and Get.offAll.',
-    },
-    {
-      'title': 'Connect a REST API',
-      'subtitle': 'Replace the dummy tasks with real data later.',
-    },
-  ];
+  final GetTaskController getTaskController = Get.put(GetTaskController());
 
   @override
   Widget build(BuildContext context) {
@@ -39,27 +23,44 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView.builder(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-        itemCount: tasks.length,
-        itemBuilder: (context, index) {
-          final task = tasks[index];
-          return SingleTaskWidget(
-            title: task['title']!,
-            subtitle: task['subtitle']!,
-            onEdit: () => Get.to(
-              () => EditTaskScreen(
-                title: task['title']!,
-                description: task['subtitle']!,
-              ),
-            ),
-            onDelete: () =>
-                Get.snackbar('Deleted', '"${task['title']}" was deleted'),
-          );
-        },
-      ),
+      body: Obx(() {
+        if (getTaskController.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (getTaskController.tasks.isEmpty) {
+          return const Center(child: Text('No tasks yet'));
+        }
+
+        return RefreshIndicator(
+          onRefresh: getTaskController.getTasks,
+          child: ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+            itemCount: getTaskController.tasks.length,
+            itemBuilder: (context, index) {
+              final task = getTaskController.tasks[index];
+              return SingleTaskWidget(
+                title: task.title,
+                subtitle: task.content,
+                onEdit: () => Get.to(
+                  () => EditTaskScreen(
+                    title: task.title,
+                    description: task.content,
+                  ),
+                ),
+                onDelete: () =>
+                    Get.snackbar('Deleted', '"${task.title}" was deleted'),
+              );
+            },
+          ),
+        );
+      }),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Get.to(() => CreateTaskScreen()),
+        onPressed: () async {
+          await Get.to(() => CreateTaskScreen());
+          // Reload the list after coming back from Create screen.
+          getTaskController.getTasks();
+        },
         icon: const Icon(Icons.add),
         label: const Text('New Task'),
       ),

@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
 import '../../widgets/auth_header.dart';
+import '../controller/signUpController.dart';
 import 'login_screen.dart';
 import 'otp_screen.dart';
 
@@ -16,22 +17,28 @@ class SignupScreen extends StatelessWidget {
   final TextEditingController confirmPasswordController =
       TextEditingController();
 
-  final RxBool isLoading = false.obs;
+  final SignUpController signUpController = Get.put(SignUpController());
 
   Future<void> signUp() async {
-    isLoading.value = true;
-    print('First Name: ${firstNameController.text}');
-    print('Last Name: ${lastNameController.text}');
-    print('Address: ${addressController.text}');
-    print('Email: ${emailController.text}');
-    print('Password: ${passwordController.text}');
-    print('Confirm Password: ${confirmPasswordController.text}');
+    if (passwordController.text != confirmPasswordController.text) {
+      Get.snackbar('Error', 'Passwords do not match');
+      return;
+    }
 
-    // TODO: call the sign up API here. Fake delay for now.
-    await Future.delayed(const Duration(seconds: 2));
-    isLoading.value = false;
-    Get.to(() => OtpScreen());
+    final bool isSuccess = await signUpController.signUp(
+      firstName: firstNameController.text,
+      lastName: lastNameController.text,
+      address: addressController.text,
+      email: emailController.text,
+      password: passwordController.text,
+    );
 
+    if (isSuccess) {
+      // Send the email to the OTP screen.
+      Get.to(() => OtpScreen(email: emailController.text));
+    } else {
+      Get.snackbar('Error', 'Sign up failed');
+    }
   }
 
   @override
@@ -102,8 +109,8 @@ class SignupScreen extends StatelessWidget {
 
             Obx(
               () => FilledButton(
-                onPressed: isLoading.value ? null : signUp,
-                child: isLoading.value
+                onPressed: signUpController.isLoading.value ? null : signUp,
+                child: signUpController.isLoading.value
                     ? const SizedBox(
                         height: 20,
                         width: 20,

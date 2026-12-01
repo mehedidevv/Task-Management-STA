@@ -1,11 +1,29 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
+import '../controller/createTaskController.dart';
+
 class CreateTaskScreen extends StatelessWidget {
   CreateTaskScreen({super.key});
 
   final TextEditingController titleController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
+  final CreateTaskController createTaskController =
+      Get.put(CreateTaskController());
+
+  Future<void> createTask() async {
+    final bool isSuccess = await createTaskController.createTask(
+      title: titleController.text,
+      content: descriptionController.text,
+    );
+
+    if (isSuccess) {
+      Get.back();
+      Get.snackbar('Created', 'Your task was created');
+    } else {
+      Get.snackbar('Error', 'Task create failed');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,15 +54,19 @@ class CreateTaskScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 32),
-          FilledButton.icon(
-            onPressed: () {
-              print('Title: ${titleController.text}');
-              print('Description: ${descriptionController.text}');
-              Get.back();
-              Get.snackbar('Created', 'Your task was created');
-            },
-            icon: const Icon(Icons.add_task),
-            label: const Text('Create Task'),
+          Obx(
+            () => FilledButton.icon(
+              onPressed:
+                  createTaskController.isLoading.value ? null : createTask,
+              icon: const Icon(Icons.add_task),
+              label: createTaskController.isLoading.value
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Create Task'),
+            ),
           ),
         ],
       ),
